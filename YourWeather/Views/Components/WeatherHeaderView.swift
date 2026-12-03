@@ -27,12 +27,12 @@ struct WeatherHeaderView: View {
                 .padding(16)
                 Spacer()
                 Image(systemName: icon)
-                    .resizable()
-                    .frame(width: 60, height: 60)
+                    .font(.system(size: 56))
                     .padding(16)
             }
         }
-        .frame(width: .infinity, height: 220)
+        .frame(maxWidth: .infinity)
+        .frame(height: 220)
         .background(.ultraThinMaterial, in: shape)
         .overlay(
             shape.strokeBorder(
