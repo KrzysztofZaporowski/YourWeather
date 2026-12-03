@@ -9,37 +9,48 @@ import SwiftUI
 import CoreLocationUI
 
 struct ContentView: View {
+    @State private var screenState: WeatherScreenState = .empty
     @State var locationManager = LocationManager()
     @State var weatherManager = WeatherManager()
+    
     var body: some View {
-        VStack {
-            Text("Location")
-            LocationButton(.currentLocation) {
-                locationManager.requestLocation()
+        ZStack {
+            LinearGradient(colors: [.blue, .purple], startPoint: .topLeading, endPoint:
+                    .bottomTrailing)
+                        .ignoresSafeArea()
+            Group {
+                switch screenState {
+                case .empty: WelcomeView(onRequestLocation: startLocationFetch)
+                case .loading: ProgressView("Fetching weather")
+                case .loaded(let weather): WeatherView(weather: weather, onBack: retry)
+                case .error(let error): ErrorView(errorMsg: error, onRetry: startLocationFetch)
+                }
             }
-            if let location = locationManager.location {
-                Text("Latitude: \(location.latitude)")
-                Text("Longitude: \(location.longitude)")
-                
-                if let main = weatherManager.decodedWeather?.main {
-                    if let temp = main.temp {
-                        Text("Temperature: \(temp.formatted(.number.precision(.fractionLength(1))))\u{00B0}C")
-                    }
-                    if let feels_like = main.feelsLike {
-                        Text("Feels like: \(feels_like.formatted(.number.precision(.fractionLength(1))))\u{00B0}C")
-                    }
+            .animation(.easeOut, value: screenState.animationKey)
+            .task(id: locationManager.locationID) {
+                guard let coords = locationManager.location else { return }
+                await weatherManager.getWeather(latitude: coords.latitude, longitude: coords.longitude)
+                if let weather = weatherManager.decodedWeather {
+                    screenState = .loaded(weather)
+                } else {
+                    screenState = .error(weatherManager.errorMsg ?? "Fetch weather error")
+                }
+            }
+            .onChange(of: locationManager.errorMsg) { _, newError in
+                if let newError {
+                    screenState = .error(newError)
                 }
             }
         }
-        .task(id: locationManager.location?.latitude) {
-            if let location = locationManager.location {
-                try? await weatherManager.getWeather(
-                    latitude: location.latitude,
-                    longitude: location.longitude
-                )
-            }
-        }
-        .padding()
+        .preferredColorScheme(.dark)
+    }
+    
+    private func startLocationFetch() {
+        screenState = .loading
+        locationManager.requestLocation()
+    }
+    private func retry() {
+        screenState = .empty
     }
 }
 
