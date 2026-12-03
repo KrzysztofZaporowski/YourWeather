@@ -14,13 +14,14 @@ import CoreLocation
 class WeatherManager {
     var decodedWeather: WeatherModel?
     var errorMsg: String?
+    var isLoading: Bool = false
     private let apiKey = Secrets.weatherAPIKey
     
     
-    func getWeather(latitude: CLLocationDegrees, longitude: CLLocationDegrees) async throws {
+    func getWeather(latitude: CLLocationDegrees, longitude: CLLocationDegrees) async {
         do {
             errorMsg = nil
-            
+            isLoading = true
             guard let url = URL(string: "https://api.openweathermap.org/data/2.5/weather?lat=\(latitude)&lon=\(longitude)&appid=\(apiKey)&units=metric") else {
                 throw URLError(.badURL)
             }
@@ -33,7 +34,9 @@ class WeatherManager {
             }
             
             decodedWeather = try JSONDecoder().decode(WeatherModel.self, from: data)
+            isLoading = false
         } catch {
+            isLoading = false
             errorMsg = error.localizedDescription
             print("Fething weather error:", error)
         }
