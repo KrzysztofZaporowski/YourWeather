@@ -15,6 +15,7 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
     
     var location: CLLocationCoordinate2D?
     var isLoading = false
+    var errorMsg: String?
     
     override init() {
         super.init()
@@ -33,6 +34,7 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
     
     func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
         print("Error getting location: \(error)")
+        errorMsg = error.localizedDescription
         isLoading = false
     }
 }
