@@ -14,7 +14,7 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
     let manager = CLLocationManager()
     
     var location: CLLocationCoordinate2D?
-    var isLoading = false
+    var locationID: UUID?
     var errorMsg: String?
     
     override init() {
@@ -23,18 +23,17 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
     }
     
     func requestLocation() {
-        isLoading = true
+        errorMsg = nil
         manager.requestLocation()
     }
     
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         location = locations.first?.coordinate
-        isLoading = false
+        locationID = UUID()
     }
     
     func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
         print("Error getting location: \(error)")
         errorMsg = error.localizedDescription
-        isLoading = false
     }
 }
