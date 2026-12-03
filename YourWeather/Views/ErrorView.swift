@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ErrorView: View {
     let errorMsg: String
+    let onRetry: () -> Void
     
     var body: some View {
         VStack(alignment: .center) {
@@ -19,10 +20,12 @@ struct ErrorView: View {
             Text(errorMsg)
                 .font(.title)
                 .foregroundColor(.red)
+            Button("Try again", action: onRetry)
+                .buttonStyle(.glass)
         }
     }
 }
 
 #Preview {
-    ErrorView(errorMsg: "You have error")
+    ErrorView(errorMsg: "You have error", onRetry: {})
 }
